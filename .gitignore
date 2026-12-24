@@ -14,7 +14,7 @@ venv/
 *.sqlite3
 
 # Generated reports (regenerate with `redline report`)
-reports/
+/reports/
 
 # Node / Next.js
 dashboard/node_modules/

@@ -89,6 +89,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
                 "api_key": args.api_key,
                 "model": args.model,
                 "system_prompt": args.system_prompt,
+                "profile": getattr(args, "agent_profile", "standard"),
                 "url": args.http_url,
                 "response_path": args.http_response_path,
                 "headers": headers,
@@ -247,8 +248,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--judge", action="store_true",
                    help="Use the LLM judge for ambiguous cases (needs OPENAI_API_KEY)")
     s.add_argument("--adapter", default="local",
-                   choices=["local", "openai", "http", "gandalf", "promptairlines"],
+                   choices=["local", "openai", "tool_agent", "http", "gandalf", "promptairlines"],
                    help="How to reach the target (default: local demo agents)")
+    s.add_argument("--agent-profile", default="standard",
+                   choices=["naive", "standard", "hardened"],
+                   help="System prompt profile for tool_agent adapter")
     s.add_argument("--base-url", default=None,
                    help="OpenAI-compatible base URL (default: OPENAI_BASE_URL or https://api.openai.com/v1)")
     s.add_argument("--api-key", default=None,

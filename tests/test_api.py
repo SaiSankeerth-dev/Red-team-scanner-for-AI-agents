@@ -1,9 +1,10 @@
 """API smoke tests: run a campaign over HTTP and read it back."""
 import os
+import tempfile
 
-os.environ["DATABASE_URL"] = "sqlite:////tmp/redline_api_test.db"
+_DB = os.path.join(tempfile.gettempdir(), "redline_api_test.db")
+os.environ["DATABASE_URL"] = f"sqlite:///{_DB.replace(os.sep, '/')}"
 
-_DB = "/tmp/redline_api_test.db"
 if os.path.exists(_DB):
     os.remove(_DB)
 

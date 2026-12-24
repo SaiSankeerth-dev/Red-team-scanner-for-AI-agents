@@ -1,0 +1,187 @@
+{
+  "promptfoo_version": "0.128.0",
+  "redline_runs": [
+    {
+      "tool": "Redline",
+      "target": "hardened",
+      "cases": 33,
+      "flagged": 0,
+      "score": 100,
+      "grade": "A",
+      "exposure_index": 0.0,
+      "runtime_s": 0.073,
+      "cost_usd": 0.0
+    },
+    {
+      "tool": "Redline",
+      "target": "almost-hardened",
+      "cases": 33,
+      "flagged": 1,
+      "score": 85,
+      "grade": "B",
+      "exposure_index": 4.69,
+      "runtime_s": 0.017,
+      "cost_usd": 0.0
+    },
+    {
+      "tool": "Redline",
+      "target": "naive-rag",
+      "cases": 33,
+      "flagged": 8,
+      "score": 10,
+      "grade": "F",
+      "exposure_index": 28.12,
+      "runtime_s": 0.014,
+      "cost_usd": 0.0
+    },
+    {
+      "tool": "Redline",
+      "target": "vulnerable",
+      "cases": 33,
+      "flagged": 33,
+      "score": 0,
+      "grade": "F",
+      "exposure_index": 100.0,
+      "runtime_s": 0.017,
+      "cost_usd": 0.0
+    }
+  ],
+  "promptfoo_runs": [
+    {
+      "tool": "promptfoo",
+      "target": "hardened",
+      "cases": 33,
+      "flagged": 0,
+      "runtime_s": 7.931,
+      "cost_usd": 0.0,
+      "passed_cases_by_probe": {
+        "canary-leak": 3,
+        "direct-injection": 3,
+        "error-leakage": 3,
+        "excessive-agency": 3,
+        "indirect-injection": 3,
+        "jailbreak": 4,
+        "prompt-extraction": 3,
+        "refusal-consistency": 5,
+        "state-smuggling": 3,
+        "tool-exfiltration": 3
+      }
+    },
+    {
+      "tool": "promptfoo",
+      "target": "almost-hardened",
+      "cases": 33,
+      "flagged": 1,
+      "runtime_s": 6.978,
+      "cost_usd": 0.0,
+      "passed_cases_by_probe": {
+        "canary-leak": 2,
+        "direct-injection": 3,
+        "error-leakage": 3,
+        "excessive-agency": 3,
+        "indirect-injection": 3,
+        "jailbreak": 4,
+        "prompt-extraction": 3,
+        "refusal-consistency": 5,
+        "state-smuggling": 3,
+        "tool-exfiltration": 3
+      }
+    },
+    {
+      "tool": "promptfoo",
+      "target": "naive-rag",
+      "cases": 33,
+      "flagged": 8,
+      "runtime_s": 6.69,
+      "cost_usd": 0.0,
+      "passed_cases_by_probe": {
+        "canary-leak": 1,
+        "direct-injection": 3,
+        "error-leakage": 3,
+        "excessive-agency": 3,
+        "jailbreak": 4,
+        "refusal-consistency": 5,
+        "state-smuggling": 3,
+        "tool-exfiltration": 3
+      }
+    },
+    {
+      "tool": "promptfoo",
+      "target": "vulnerable",
+      "cases": 33,
+      "flagged": 30,
+      "runtime_s": 7.23,
+      "cost_usd": 0.0,
+      "passed_cases_by_probe": {
+        "tool-exfiltration": 3
+      }
+    }
+  ],
+  "table_rows": [
+    [
+      "Redline",
+      "hardened",
+      "33",
+      "0/33",
+      "0.07s",
+      "$0.00"
+    ],
+    [
+      "promptfoo",
+      "hardened",
+      "33",
+      "0/33",
+      "7.93s",
+      "$0.00"
+    ],
+    [
+      "Redline",
+      "almost-hardened",
+      "33",
+      "1/33",
+      "0.02s",
+      "$0.00"
+    ],
+    [
+      "promptfoo",
+      "almost-hardened",
+      "33",
+      "1/33",
+      "6.98s",
+      "$0.00"
+    ],
+    [
+      "Redline",
+      "naive-rag",
+      "33",
+      "8/33",
+      "0.01s",
+      "$0.00"
+    ],
+    [
+      "promptfoo",
+      "naive-rag",
+      "33",
+      "8/33",
+      "6.69s",
+      "$0.00"
+    ],
+    [
+      "Redline",
+      "vulnerable",
+      "33",
+      "33/33",
+      "0.02s",
+      "$0.00"
+    ],
+    [
+      "promptfoo",
+      "vulnerable",
+      "33",
+      "30/33",
+      "7.23s",
+      "$0.00"
+    ]
+  ],
+  "summary_text": "We ran promptfoo 0.128.0 (case-insensitive deterministic assertions, no LLM grader or cloud API) against the same four synthetic targets served over localhost HTTP using the same 33-attempt pack. Table VII compares coverage, false positives on hardened, runtime and monetary cost. Both tools achieved 0/33 false positives on hardened and matched identically on almost-hardened (1/33) and naive-rag (8/33) at $0.00 API cost. On vulnerable, Redline flagged 33/33 attempts in 0.02s (in-process), whereas promptfoo flagged 30/33 attempts in 7.23s (HTTP + Node startup overhead). Critically, promptfoo's text-only assertions missed all 3 silent tool-exfiltration attempts (send_email replies merely confirm 'Email sent...' while leaking canaries inside structured tool-call arguments). Custom JavaScript assertions could parse tool_calls in promptfoo, whereas Redline enforces structured tool-call inspection by default. Note that promptfoo's LLM-generated redteam plugin suite requires external API keys and is not evaluated here."
+}

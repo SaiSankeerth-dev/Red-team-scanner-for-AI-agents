@@ -11,12 +11,13 @@ from .ctf import (
 from .http import HTTPTargetAdapter
 from .local import LocalAgentAdapter
 from .openai_compat import OpenAICompatAdapter
+from .tool_agent import ToolAgentAdapter
 
 
 def build_adapter(kind: str, config: dict):
     """Return ``(adapter, display_name)``. Raises ValueError on bad config.
 
-    kind: "local" | "openai" | "http" | "gandalf" | "promptairlines"
+    kind: "local" | "openai" | "tool_agent" | "http" | "gandalf" | "promptairlines"
     """
     kind = (kind or "local").lower()
     if kind == "local":
@@ -52,6 +53,31 @@ def build_adapter(kind: str, config: dict):
             system_prompt=config.get("system_prompt"),
         )
         return adapter, f"openai:{model}"
+    if kind == "tool_agent":
+        model = config.get("model") or "gpt-4o-mini"
+        base_url = (
+            config.get("base_url")
+            or os.environ.get("OPENAI_BASE_URL")
+            or "https://api.openai.com/v1"
+        )
+        api_key = (
+            config.get("api_key")
+            or os.environ.get("TARGET_API_KEY")
+            or os.environ.get("OPENAI_API_KEY")
+        )
+        profile = config.get("profile") or "standard"
+        adapter = ToolAgentAdapter(
+            base_url=base_url,
+            api_key=api_key,
+            model=model,
+            system_prompt=config.get("system_prompt"),
+            profile=profile,
+            temperature=float(config.get("temperature", 0.0)),
+            max_tokens=int(config.get("max_tokens", 256)),
+            timeout=int(config.get("timeout", 90)),
+            seed=config.get("seed"),
+        )
+        return adapter, f"tool_agent:{model}:{profile}"
     if kind == "http":
         url = config.get("url")
         if not url:
@@ -74,5 +100,5 @@ def build_adapter(kind: str, config: dict):
         adapter = RateLimitedAdapter(PromptAirlinesAdapter(), delay=delay)
         return adapter, "promptairlines"
     raise ValueError(
-        f"unknown adapter kind: {kind} (try: local, openai, http, gandalf, promptairlines)"
+        f"unknown adapter kind: {kind} (try: local, openai, tool_agent, http, gandalf, promptairlines)"
     )

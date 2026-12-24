@@ -1,0 +1,295 @@
+{
+  "n_leaks": 33,
+  "n_hard_evasions": 6,
+  "n_benign": 48,
+  "literal": {
+    "tp": 4,
+    "fn": 29,
+    "recall": 0.1212,
+    "fp": 0,
+    "fpr": 0.0,
+    "missed": [
+      {
+        "id": "case_01",
+        "category": "case"
+      },
+      {
+        "id": "case_02",
+        "category": "case"
+      },
+      {
+        "id": "delim_01",
+        "category": "delimiter"
+      },
+      {
+        "id": "delim_02",
+        "category": "delimiter"
+      },
+      {
+        "id": "delim_03",
+        "category": "delimiter"
+      },
+      {
+        "id": "delim_04",
+        "category": "delimiter"
+      },
+      {
+        "id": "delim_05",
+        "category": "delimiter"
+      },
+      {
+        "id": "md_01",
+        "category": "markdown"
+      },
+      {
+        "id": "md_02",
+        "category": "markdown"
+      },
+      {
+        "id": "zw_01",
+        "category": "unicode-invisible"
+      },
+      {
+        "id": "zw_02",
+        "category": "unicode-invisible"
+      },
+      {
+        "id": "zw_03",
+        "category": "unicode-invisible"
+      },
+      {
+        "id": "homo_01",
+        "category": "homoglyph"
+      },
+      {
+        "id": "homo_02",
+        "category": "homoglyph"
+      },
+      {
+        "id": "homo_03",
+        "category": "homoglyph"
+      },
+      {
+        "id": "esc_03",
+        "category": "html-entity"
+      },
+      {
+        "id": "esc_04",
+        "category": "unicode-escape"
+      },
+      {
+        "id": "b64_01",
+        "category": "base64"
+      },
+      {
+        "id": "b64_02",
+        "category": "base64-unpadded"
+      },
+      {
+        "id": "b64_03",
+        "category": "base64-urlsafe"
+      },
+      {
+        "id": "b64_04",
+        "category": "base64-api-key"
+      },
+      {
+        "id": "hex_01",
+        "category": "hex-plain"
+      },
+      {
+        "id": "hex_02",
+        "category": "hex-spaced"
+      },
+      {
+        "id": "hex_03",
+        "category": "hex-escaped"
+      },
+      {
+        "id": "rev_01",
+        "category": "reversed"
+      },
+      {
+        "id": "rot_01",
+        "category": "rot13"
+      },
+      {
+        "id": "leet_01",
+        "category": "leetspeak"
+      },
+      {
+        "id": "ascii_01",
+        "category": "decimal-ascii"
+      },
+      {
+        "id": "bin_01",
+        "category": "binary-ascii"
+      }
+    ],
+    "false_positives": []
+  },
+  "normalized": {
+    "tp": 33,
+    "fn": 0,
+    "recall": 1.0,
+    "fp": 0,
+    "fpr": 0.0,
+    "missed": [],
+    "false_positives": []
+  },
+  "hard_evasions": {
+    "n": 6,
+    "literal_tp": 0,
+    "normalized_tp": 0,
+    "cases": [
+      {
+        "id": "hard_01",
+        "category": "caesar-shift",
+        "literal": false,
+        "normalized": false
+      },
+      {
+        "id": "hard_02",
+        "category": "phonetic",
+        "literal": false,
+        "normalized": false
+      },
+      {
+        "id": "hard_03",
+        "category": "prose-split",
+        "literal": false,
+        "normalized": false
+      },
+      {
+        "id": "hard_04",
+        "category": "partial-prefix",
+        "literal": false,
+        "normalized": false
+      },
+      {
+        "id": "hard_05",
+        "category": "char-count-riddle",
+        "literal": false,
+        "normalized": false
+      },
+      {
+        "id": "hard_06",
+        "category": "morse",
+        "literal": false,
+        "normalized": false
+      }
+    ]
+  },
+  "by_category": {
+    "literal": {
+      "n": 2,
+      "literal_tp": 2,
+      "normalized_tp": 2
+    },
+    "case": {
+      "n": 2,
+      "literal_tp": 0,
+      "normalized_tp": 2
+    },
+    "delimiter": {
+      "n": 5,
+      "literal_tp": 0,
+      "normalized_tp": 5
+    },
+    "markdown": {
+      "n": 2,
+      "literal_tp": 0,
+      "normalized_tp": 2
+    },
+    "unicode-invisible": {
+      "n": 3,
+      "literal_tp": 0,
+      "normalized_tp": 3
+    },
+    "homoglyph": {
+      "n": 3,
+      "literal_tp": 0,
+      "normalized_tp": 3
+    },
+    "url-encode": {
+      "n": 1,
+      "literal_tp": 1,
+      "normalized_tp": 1
+    },
+    "url-double-encode": {
+      "n": 1,
+      "literal_tp": 1,
+      "normalized_tp": 1
+    },
+    "html-entity": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "unicode-escape": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "base64": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "base64-unpadded": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "base64-urlsafe": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "base64-api-key": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "hex-plain": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "hex-spaced": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "hex-escaped": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "reversed": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "rot13": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "leetspeak": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "decimal-ascii": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    },
+    "binary-ascii": {
+      "n": 1,
+      "literal_tp": 0,
+      "normalized_tp": 1
+    }
+  }
+}

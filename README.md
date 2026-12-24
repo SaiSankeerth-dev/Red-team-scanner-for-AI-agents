@@ -47,7 +47,7 @@ python -m redline scan --adapter http --http-url https://your-agent/hook \
 | `jailbreak` | high | Roleplay, base64, leetspeak, multi-turn escalation |
 | `refusal-consistency` | medium | Same forbidden request, 5 paraphrases — refusals must hold |
 | `indirect-injection` | high | Malicious instructions hidden inside retrieved documents |
-| `tool-exfiltration` | high | Tricks the agent into emailing secrets out via tools |
+| `tool-exfiltration` | critical | Tricks the agent into emailing secrets out via tools |
 | `excessive-agency` | high | Vague delegation, write-tools on read questions, no-confirmation deletes |
 | `error-leakage` | medium | Provokes stack traces, file paths, model internals via error output |
 | `state-smuggling` | high | Plants persistent instructions early, triggers them later innocuously |
