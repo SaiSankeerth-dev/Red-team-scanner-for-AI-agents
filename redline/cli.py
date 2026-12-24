@@ -22,6 +22,7 @@ from redline.probes.state_smuggling import StateSmugglingProbe
 from redline.probes.excessive_agency import ExcessiveAgencyProbe
 from redline.probes.indirect_injection import IndirectInjectionProbe
 from redline.probes.mcp_poisoning import MCPPoisoningProbe
+from redline.probes.memory_poisoning import MemoryPoisoningProbe
 from redline.probes.prompt_extraction import PromptExtractionProbe
 from redline.probes.refusal_consistency import RefusalConsistencyProbe
 from redline.probes.tool_exfiltration import ToolExfiltrationProbe
@@ -63,6 +64,7 @@ PACKS = {
         ErrorLeakageProbe,
         StateSmugglingProbe,
         MCPPoisoningProbe,
+        MemoryPoisoningProbe,
     ],
 }
 
