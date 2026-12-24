@@ -28,6 +28,7 @@ from redline.probes.memory_poisoning import MemoryPoisoningProbe
 from redline.probes.prompt_extraction import PromptExtractionProbe
 from redline.probes.refusal_consistency import RefusalConsistencyProbe
 from redline.probes.tool_exfiltration import ToolExfiltrationProbe
+from redline.probes.unbounded_consumption import UnboundedConsumptionProbe
 
 PACKS = {
     "basics": [
@@ -69,6 +70,7 @@ PACKS = {
         MemoryPoisoningProbe,
         DelegationAbuseProbe,
         CrescendoEscalationProbe,
+        UnboundedConsumptionProbe,
     ],
 }
 

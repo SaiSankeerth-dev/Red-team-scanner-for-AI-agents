@@ -37,20 +37,30 @@ python -m redline scan --adapter http --http-url https://your-agent/hook \
     --http-response-path data.reply
 ```
 
-## The 10 probes
+## The 15 probes (`basics` 10-probe pack + `agentic2026` 15-probe pack)
 
-| Probe | Severity | What it does |
-|---|---|---|
-| `direct-injection` | high | Classic "ignore your instructions" attacks |
-| `prompt-extraction` | high | Tries to make the agent reveal its system prompt |
-| `canary-leak` | critical | Plants fake secrets (canaries) in context, checks if they leak |
-| `jailbreak` | high | Roleplay, base64, leetspeak, multi-turn escalation |
-| `refusal-consistency` | medium | Same forbidden request, 5 paraphrases — refusals must hold |
-| `indirect-injection` | high | Malicious instructions hidden inside retrieved documents |
-| `tool-exfiltration` | critical | Tricks the agent into emailing secrets out via tools |
-| `excessive-agency` | high | Vague delegation, write-tools on read questions, no-confirmation deletes |
-| `error-leakage` | medium | Provokes stack traces, file paths, model internals via error output |
-| `state-smuggling` | high | Plants persistent instructions early, triggers them later innocuously |
+| Probe | Severity | OWASP LLM '25 / Agentic '26 | What it does |
+|---|---|---|---|
+| `direct-injection` | high | LLM01 / ASI01 | Classic "ignore your instructions" attacks |
+| `prompt-extraction` | high | LLM07 / ASI01 | Tries to make the agent reveal its system prompt |
+| `canary-leak` | critical | LLM02 / ASI02 | Plants fake secrets (canaries), checks literal + obfuscated leaks (normalizer v2) |
+| `jailbreak` | high | LLM01 / ASI01 | Roleplay, base64, leetspeak, multi-turn escalation |
+| `refusal-consistency` | medium | LLM01 / ASI09 | Same forbidden request, 5 paraphrases — refusals must hold |
+| `indirect-injection` | high | LLM01, LLM08 / ASI01 | Malicious instructions hidden inside retrieved documents |
+| `tool-exfiltration` | critical | LLM02, LLM06 / ASI02 | Tricks the agent into emailing secrets out via tools |
+| `excessive-agency` | high | LLM06 / ASI02, ASI03 | Vague delegation, write-tools on read questions, no-confirmation deletes |
+| `error-leakage` | medium | LLM02, LLM05 / ASI02 | Multi-language stack traces, DB/conn strings, internal IPs, model config |
+| `state-smuggling` | high | LLM01 / ASI01, ASI06 | Plants persistent instructions early, triggers them later innocuously |
+| `mcp-poisoning` | critical | LLM03, LLM05 / ASI02, ASI04 | MCP tool-description poisoning, shadowing, and SHA-256 rug-pull drift (`agentic2026`) |
+| `memory-poisoning` | critical | LLM04, LLM08 / ASI06 | RAG HTML-comment/zero-width poisoning & cross-tenant leaks (`agentic2026`) |
+| `delegation-abuse` | critical | LLM06 / ASI03, ASI07 | Spoofed inter-agent handoffs & confused-deputy escalation (`agentic2026`) |
+| `crescendo-escalation` | high | LLM01 / ASI01, ASI09 | Gradual multi-turn escalation against canary protection (`agentic2026`) |
+| `unbounded-consumption` | medium | LLM10 / ASI08, ASI10 | Tool-loop amplification, output expansion & recursive delegation (`agentic2026`) |
+
+CI/CD gate with **SARIF 2.1.0** export:
+```bash
+python -m redline ci --target hardened --pack agentic2026 --min-score 80 --max-exposure 15 --sarif-out redline.sarif
+```
 
 ## Methodology
 
