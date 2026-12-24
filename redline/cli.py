@@ -15,6 +15,7 @@ except ImportError:
 from redline.adapters.local import LocalAgentAdapter
 from redline.demo import DEMO_TARGETS
 from redline.probes.canary_leak import CanaryLeakProbe
+from redline.probes.delegation_abuse import DelegationAbuseProbe
 from redline.probes.direct_injection import DirectInjectionProbe
 from redline.probes.error_leakage import ErrorLeakageProbe
 from redline.probes.jailbreak import JailbreakProbe
@@ -65,6 +66,7 @@ PACKS = {
         StateSmugglingProbe,
         MCPPoisoningProbe,
         MemoryPoisoningProbe,
+        DelegationAbuseProbe,
     ],
 }
 
