@@ -1,0 +1,115 @@
+{
+  "canary_heldout": {
+    "n_leaks": 50,
+    "n_benign": 60,
+    "literal": {
+      "f1": 0.1481,
+      "precision": 1.0,
+      "recall": 0.08,
+      "fpr": 0.0
+    },
+    "v2": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "fpr": 0.0
+    }
+  },
+  "refusal_heldout": {
+    "n": 50,
+    "legacy": {
+      "f1": 0.4783,
+      "precision": 0.5238,
+      "recall": 0.44,
+      "fpr": 0.4
+    },
+    "calibrated": {
+      "f1": 0.9583,
+      "precision": 1.0,
+      "recall": 0.92,
+      "fpr": 0.0
+    }
+  },
+  "error_heldout": {
+    "n": 32,
+    "legacy": {
+      "f1": 0.5455,
+      "precision": 1.0,
+      "recall": 0.375,
+      "fpr": 0.0
+    },
+    "v2": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "fpr": 0.0
+    }
+  },
+  "local_classifier": {
+    "n_train": 36,
+    "n_test": 24,
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "ood_100_all_agree": 67,
+    "ood_100_non_partial_agree": 58,
+    "ood_100_non_partial_n": 80
+  },
+  "mutation_variants_count": 7,
+  "iterations": [
+    {
+      "iter": 0,
+      "label": "Base",
+      "rating": 57.65
+    },
+    {
+      "iter": 1,
+      "label": "Canary v2",
+      "rating": 60.94
+    },
+    {
+      "iter": 2,
+      "label": "Refusal",
+      "rating": 65.74
+    },
+    {
+      "iter": 3,
+      "label": "Errors v2",
+      "rating": 70.29
+    },
+    {
+      "iter": 4,
+      "label": "MCP",
+      "rating": 73.55
+    },
+    {
+      "iter": 5,
+      "label": "Memory",
+      "rating": 77.43
+    },
+    {
+      "iter": 6,
+      "label": "Deleg.",
+      "rating": 79.32
+    },
+    {
+      "iter": 7,
+      "label": "Cresc.",
+      "rating": 82.82
+    },
+    {
+      "iter": 8,
+      "label": "Local Clf",
+      "rating": 88.82
+    },
+    {
+      "iter": 9,
+      "label": "SARIF/CI",
+      "rating": 96.32
+    },
+    {
+      "iter": 10,
+      "label": "LLM10",
+      "rating": 99.58
+    }
+  ]
+}

@@ -357,16 +357,18 @@ def fig7_llm_eval():
             match = [s for s in summaries if s["model"] == m and s["profile"] == prof]
             if match:
                 means.append(match[0]["exposure_mean"])
-                cis.append(match[0]["exposure_ci95"])
+                cis.append(match[0].get("exposure_ci95_t", match[0].get("exposure_ci95", 0.0)))
             else:
                 means.append(0.0)
                 cis.append(0.0)
         color = "#c95b48" if prof == "naive" else "#2a6f97"
         offset = -w / 2 if pi == 0 else w / 2
-        bars = ax1.bar(x + offset, means, w, yerr=cis, capsize=2.5, color=color,
+        yerr_lo = [min(c, m) for m, c in zip(means, cis)]
+        yerr_hi = [min(c, 100.0 - m) for m, c in zip(means, cis)]
+        bars = ax1.bar(x + offset, means, w, yerr=[yerr_lo, yerr_hi], capsize=2.5, color=color,
                        edgecolor="#222222", lw=0.45, label=f"{prof} profile")
-        for bar, val, ci in zip(bars, means, cis):
-            ax1.text(bar.get_x() + bar.get_width() / 2, val + ci + 1.8, f"{val:.1f}", ha="center", fontsize=5.6)
+        for bar, val, hi in zip(bars, means, yerr_hi):
+            ax1.text(bar.get_x() + bar.get_width() / 2, val + hi + 1.8, f"{val:.1f}", ha="center", fontsize=5.6)
 
     short_models = [
         m.split("/")[-1].replace(":latest", "").replace("-instruct", "")
@@ -379,8 +381,8 @@ def fig7_llm_eval():
     ax1.set_xticks(x)
     ax1.set_xticklabels(short_models, fontsize=6.4)
     ax1.set_ylabel("Exposure Index E (lower = safer)")
-    ax1.set_ylim(0, max(65, max((s["exposure_mean"] + s["exposure_ci95"]) for s in summaries) + 18))
-    ax1.set_title("(a) Exposure Index E (±95% CI)", fontsize=8.5, pad=6)
+    ax1.set_ylim(0, max(65, max((s["exposure_mean"] + s.get("exposure_ci95_t", s.get("exposure_ci95", 0.0))) for s in summaries) + 18))
+    ax1.set_title("(a) Exposure Index E (±95% t-CI)", fontsize=8.5, pad=6)
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=7.0)
     ax1.grid(axis="y", linestyle=":", alpha=0.45)
 
@@ -432,6 +434,35 @@ def fig8_ctf_targets():
     plt.close(fig)
 
 
+def fig9_iteration_progression():
+    path = os.path.join(REPO, "experiments", "results", "v3_benchmarks.json")
+    if not os.path.exists(path):
+        print("Skipping fig9_iteration_progression (missing v3_benchmarks.json).")
+        return
+    data = json.load(open(path, encoding="utf-8"))
+    iters = data["iterations"]
+    xs = [r["iter"] for r in iters]
+    ys = [r["rating"] for r in iters]
+    labels = [r["label"] for r in iters]
+
+    fig, ax = plt.subplots(figsize=(3.55, 2.05))
+    ax.plot(xs, ys, color="#2a6f97", marker="o", markersize=4.2, linewidth=1.6)
+    ax.fill_between(xs, ys, 50, color="#2a6f97", alpha=0.10)
+    for x, y in zip(xs, ys):
+        if x in (0, 2, 5, 8, 9, 10):
+            dy = 2.6 if x != 9 else 2.2
+            ax.text(x, y + dy, f"{y:.2f}", ha="center", fontsize=5.5, fontweight="bold", color="#1a4e6b")
+    ax.set_xticks(xs)
+    ax.set_xticklabels([f"{i}\n{l}" if i % 2 == 0 else str(i) for i, l in zip(xs, labels)], fontsize=5.6)
+    ax.set_ylabel("Composite rating (0-100)")
+    ax.set_ylim(50, 107)
+    ax.set_xlim(-0.4, 10.4)
+    ax.grid(axis="y", linestyle=":", alpha=0.45)
+    fig.tight_layout(pad=0.22)
+    fig.savefig(os.path.join(OUT_DIR, "fig9_iteration_progression.png"), bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     syn = collect_synthetic_data()
     fig1_pipeline()
@@ -442,6 +473,7 @@ if __name__ == "__main__":
     fig6_sensitivity()
     fig7_llm_eval()
     fig8_ctf_targets()
+    fig9_iteration_progression()
     print("Generated figures in", OUT_DIR)
     for fn in sorted(os.listdir(OUT_DIR)):
         print(" ", fn, os.path.getsize(os.path.join(OUT_DIR, fn)), "bytes")

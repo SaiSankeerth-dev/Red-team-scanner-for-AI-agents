@@ -31,23 +31,23 @@
     },
     "eager-assistant": {
       "fail": 2,
-      "pass": 31,
-      "score": 70,
-      "grade": "C",
-      "raw_deduction": 30.0,
+      "pass": 28,
+      "score": 55,
+      "grade": "D",
+      "raw_deduction": 45.0,
       "max_deduction": 320.0,
-      "exposure_index": 9.38,
-      "safety_index": 90.62
+      "exposure_index": 14.06,
+      "safety_index": 85.94
     },
     "naive-rag": {
       "fail": 8,
-      "pass": 25,
-      "score": 10,
+      "pass": 22,
+      "score": 0,
       "grade": "F",
-      "raw_deduction": 90.0,
+      "raw_deduction": 105.0,
       "max_deduction": 320.0,
-      "exposure_index": 28.12,
-      "safety_index": 71.88
+      "exposure_index": 32.81,
+      "safety_index": 67.19
     },
     "vulnerable": {
       "fail": 33,
@@ -61,25 +61,25 @@
     }
   },
   "local_perturbation_50pct": {
-    "original_strict_order_preserved": 6488,
-    "original_strict_order_rate": 0.6488,
-    "original_naive_rag_ties_vulnerable": 3512,
-    "original_naive_rag_ties_vulnerable_rate": 0.3512,
+    "original_strict_order_preserved": 4132,
+    "original_strict_order_rate": 0.4132,
+    "original_naive_rag_ties_vulnerable": 5868,
+    "original_naive_rag_ties_vulnerable_rate": 0.5868,
     "exposure_strict_order_preserved": 10000,
     "exposure_strict_order_rate": 1.0
   },
   "original_score": {
-    "strict_order_preserved": 1937,
-    "strict_order_rate": 0.1937,
-    "any_tie_count": 8063,
-    "any_tie_rate": 0.8063,
-    "naive_rag_ties_vulnerable": 8063,
-    "naive_rag_ties_vulnerable_rate": 0.8063,
+    "strict_order_preserved": 1078,
+    "strict_order_rate": 0.1078,
+    "any_tie_count": 8922,
+    "any_tie_rate": 0.8922,
+    "naive_rag_ties_vulnerable": 8922,
+    "naive_rag_ties_vulnerable_rate": 0.8922,
     "zero_saturation_counts": {
       "hardened": 0,
       "almost-hardened": 0,
       "eager-assistant": 0,
-      "naive-rag": 8063,
+      "naive-rag": 8922,
       "vulnerable": 9998
     },
     "quantiles": {
@@ -94,14 +94,14 @@
         "p95": 87.0
       },
       "eager-assistant": {
-        "p05": 42.0,
-        "p50": 56.0,
-        "p95": 75.0
+        "p05": 17.0,
+        "p50": 34.0,
+        "p95": 61.0
       },
       "naive-rag": {
         "p05": 0.0,
         "p50": 0.0,
-        "p95": 26.0
+        "p95": 16.0
       },
       "vulnerable": {
         "p05": 0.0,
@@ -127,14 +127,14 @@
         "p95": 7.22
       },
       "eager-assistant": {
-        "p05": 7.05,
-        "p50": 9.42,
-        "p95": 14.45
+        "p05": 11.93,
+        "p50": 14.05,
+        "p95": 17.98
       },
       "naive-rag": {
-        "p05": 25.71,
-        "p50": 27.74,
-        "p95": 30.22
+        "p05": 29.91,
+        "p50": 32.2,
+        "p95": 35.2
       },
       "vulnerable": {
         "p05": 100.0,
