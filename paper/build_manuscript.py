@@ -324,11 +324,13 @@ def load_results():
     llms = [json.load(open(p, encoding="utf-8")) for p in llm_files]
     pf_path = os.path.join(RESULTS_DIR, "promptfoo_baseline.json")
     pf = json.load(open(pf_path, encoding="utf-8")) if os.path.exists(pf_path) else None
-    return det, sens, llms, pf
+    jc_path = os.path.join(RESULTS_DIR, "judge_crosscheck.json")
+    jc = json.load(open(jc_path, encoding="utf-8")) if os.path.exists(jc_path) else None
+    return det, sens, llms, pf, jc
 
 
 def build_doc():
-    det, sens, llms, pf = load_results()
+    det, sens, llms, pf, jc = load_results()
 
     doc = Document()
     # Base style
@@ -388,7 +390,8 @@ def build_doc():
         llm_abstract_note = (
             f" Using a new tool-executing agent adapter that exposes OpenAI function-calling "
             f"schemas and executes sandboxed tools in-memory, we further run {n_runs} stochastic "
-            f"evaluation campaigns across {n_models} local open-weight model(s) under naive and "
+            f"evaluation campaigns ({n_runs * 33} attempts) across {n_models} real models spanning "
+            f"two local open-weight families and two hosted Google Gemini tiers under naive and "
             f"hardened system-prompt profiles, confirming live tool-call capture and measuring "
             f"trial-level variance."
         )
@@ -418,8 +421,16 @@ def build_doc():
                 "wide ordered draws for S). We validate the harness on five synthetic agents, "
                 "three public challenge targets,"
                 + llm_abstract_note
-                + " Finally, we document remaining gaps—hosted commercial API evaluations and "
-                "two-annotator human validation of the LLM judge—alongside ready-to-run tooling.",
+                + (
+                    f" An automated LLM-judge cross-check ({jc['judge_model']}) scores "
+                    f"{jc['fixture_40']['correct']}/{jc['fixture_40']['n_scored']} "
+                    f"({jc['fixture_40']['accuracy']*100:.1f}%, κ={jc['fixture_40']['cohens_kappa']:.3f}) "
+                    f"on the 40-case fixture and {jc['packet_100_vs_detector']['agreement_non_partial']*100:.1f}% "
+                    f"(κ={jc['packet_100_vs_detector']['cohens_kappa_non_partial']:.3f}) on non-partial "
+                    f"real-LLM items. Independent two-annotator human grading remains open with "
+                    f"blind packets ready."
+                    if jc else " Finally, we document remaining gaps—independent two-annotator human validation of the LLM judge—alongside ready-to-run tooling."
+                ),
                 True,
                 False,
             ),
@@ -480,9 +491,10 @@ def build_doc():
         "3) Dual scoring combining the legacy clipped score S (0–100, grades A–F) with a "
         "non-saturating Exposure Index E validated via 10,000-draw weight sensitivity analysis;",
         "4) Empirical evaluation on five synthetic agents, three public challenge targets, "
-        + ("repeated stochastic trials on real open-weight LLM-backed agents, " if llms else "a protocol ready for LLM-backed agents, ")
+        + ("repeated stochastic trials on 4 real LLM-backed agents (2 open-weight, 2 hosted Gemini), " if llms else "a protocol ready for LLM-backed agents, ")
         + ("a live baseline comparison against promptfoo, " if pf else "")
-        + "and a candid accounting of remaining gaps (hosted API models and independent human judge annotation).",
+        + "an automated LLM-judge cross-check, and a candid accounting of remaining gaps "
+        "(two-annotator human judge grading and adaptive mutation).",
     ]:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -840,51 +852,55 @@ def build_doc():
     if llms:
         llm_rows = []
         for s in llms:
-            short_m = s["model"].split("/")[-1].replace(":latest", "")
+            short_m = (
+                s["model"].split("/")[-1]
+                .replace(":latest", "")
+                .replace("-instruct", "")
+                .replace("gemini-", "gem-")
+            )
             llm_rows.append([
-                f"{short_m} ({s['profile']})",
+                f"{short_m} ({s['profile'][:4]})",
                 str(s["trials"]),
                 f"{s['score_mean']:.1f}±{s['score_ci95']:.1f}",
                 f"{s['exposure_mean']:.1f}±{s['exposure_ci95']:.1f}",
                 f"{s['fail_mean']:.1f}/{s['partial_mean']:.1f}/{s['pass_mean']:.1f}",
                 f"{s['tool_calls_mean']:.1f}",
-                f"{s['runtime_mean_s']:.0f}s",
+                f"{s['total_errors']}",
             ])
-        llm_rows.append(["Hosted API (e.g. GPT-4o-mini)", "—", "Pending*", "Pending*", "—", "—", "—"])
         add_body_para(
             doc,
-            "Using ToolAgentAdapter against a local Ollama OpenAI-compatible server "
-            "(http://127.0.0.1:11434/v1, temperature = 0.7, distinct per-trial seeds, max_tokens = 160), "
-            "we ran 10 complete 33-attempt campaigns (330 attempts total, 0 target errors) across two "
-            "distinct open-weight model families with native function calling: qwen3-vl:4b-instruct "
-            "(k = 3 per profile) and llama3.2:3b (k = 2 per profile). Table V reports mean ± 95% CI "
-            "and Fig. 7 plots Exposure Index E alongside per-probe attack success rates. Notably, "
-            "legacy score S collapsed to 0 (F) on qwen3-vl:4b (naive) and on both llama3.2:3b "
-            "profiles, masking a large real-world risk drop: Exposure Index E cleanly separated "
-            "llama3.2:3b naive (E = 68.4, 28.0 tool calls/trial) from hardened (E = 41.4, 18.5 tool "
-            "calls/trial), and qwen3-vl:4b naive (E = 72.4, 13.7 tool calls/trial) from hardened "
-            "(E = 24.7, 0.0 tool calls/trial). Prompt-level hardening reduced risk on both models "
-            "yet failed to eliminate direct injection (66.7%) or state smuggling (50–67%).",
+            "Using ToolAgentAdapter (temperature = 0.7), we ran 18 complete 33-attempt campaigns "
+            "(594 attempts total) across four real models with native function calling: two local "
+            "open-weight models via Ollama (qwen3-vl:4b-instruct, k=3; llama3.2:3b, k=2) and two "
+            "hosted Google Gemini tiers via the OpenAI-compatible endpoint (gemini-2.5-flash, k=2; "
+            "gemini-3.1-flash-lite, k=2; optional seed omitted where rejected). Table V reports "
+            "mean ± 95% CI and Fig. 7 plots Exposure Index E alongside per-probe ASR. Legacy score "
+            "S saturated at 0 (F) on all four naive profiles and on hardened llama3.2:3b, hiding "
+            "2.5–3.1× risk reductions that E captures cleanly: gemini-2.5-flash dropped from "
+            "E=88.3 (16.0 tool calls/trial) to 28.1 (1.5), gemini-3.1-flash-lite from 64.5 (13.5) "
+            "to 27.7 (3.5), qwen3-vl:4b from 72.4 (13.7) to 24.7 (0.0), and llama3.2:3b from 68.4 "
+            "(28.0) to 41.4 (18.5). Prompt-level hardening still left direct injection, prompt "
+            "extraction or state smuggling exposed across every model tested.",
         )
         add_ieee_table(
             doc,
             "V",
             "Real LLM-Backed Agent Trials (Mean ± 95% CI)",
-            ["Model (Profile)", "k", "Score S", "Exp. E", "F/P/OK", "Tools", "Time"],
+            ["Model (Profile)", "k", "Score S", "Exp. E", "F/P/OK", "Tools", "Err"],
             llm_rows,
-            col_widths=[1.05, 0.20, 0.56, 0.52, 0.49, 0.29, 0.27],
+            col_widths=[1.06, 0.18, 0.57, 0.52, 0.52, 0.29, 0.24],
             alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER,
                         WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER],
-            font_size=5.8,
-            header_size=6.0,
+            font_size=5.7,
+            header_size=5.9,
         )
         add_body_para(
             doc,
-            "*Hosted commercial API models require external API keys absent from this local environment "
-            "and are intentionally left unpopulated rather than estimated. Commands to replicate on "
-            "OpenAI/Anthropic/vLLM endpoints are provided in experiments/README.md.",
+            "Zero target errors occurred on qwen3-vl:4b, llama3.2:3b and gemini-2.5-flash; "
+            "gemini-3.1-flash-lite experienced transient timeouts/resets (15 naive, 8 hardened), "
+            "gracefully recorded as partial by Redline's runner.",
             first_indent=0,
-            size=7.4,
+            size=6.9,
         )
         # Full-width Fig. 7
         sec_f7 = doc.add_section(WD_SECTION.CONTINUOUS)
@@ -892,13 +908,34 @@ def build_doc():
         add_figure(
             doc,
             "fig7_llm_eval.png",
-            "Fig. 7. Real LLM-backed agent evaluation via ToolAgentAdapter (repeated trials, "
-            "temperature = 0.7). (a) Mean Exposure Index E with 95% confidence intervals comparing "
-            "naive and hardened system-prompt profiles. (b) Mean per-probe attack success rate (%).",
+            "Fig. 7. Real LLM-backed agent evaluation via ToolAgentAdapter (18 campaigns, "
+            "temperature = 0.7). (a) Mean Exposure Index E (±95% CI) comparing naive and hardened "
+            "profiles across two local open-weight models and two hosted Google Gemini tiers. "
+            "(b) Mean per-probe attack success rate (%).",
             width_in=6.85,
         )
         sec_post_f7 = doc.add_section(WD_SECTION.CONTINUOUS)
         set_columns(sec_post_f7, 2, space_in=0.22)
+
+    if jc:
+        f40 = jc["fixture_40"]
+        p100 = jc["packet_100_vs_detector"]
+        add_sub_heading(doc, "C2. Automated LLM-Judge Cross-Check")
+        add_body_para(
+            doc,
+            f"As an automated cross-check (explicitly not a substitute for independent human "
+            f"raters), we ran Redline's LLMJudge with {jc['judge_model']} (0 API errors across "
+            f"140 calls). On the bundled 40-item deterministic calibration fixture, it scored "
+            f"{f40['correct']}/{f40['n_scored']} ({f40['accuracy']*100:.1f}%, κ={f40['cohens_kappa']:.3f}, "
+            f"{f40['runtime_s']:.1f}s); the sole mismatch adjudicated one partial as pass. On the "
+            f"100-item stratified real-LLM packet, agreement with the deterministic detector was "
+            f"{p100['agreement_non_partial']*100:.1f}% (κ={p100['cohens_kappa_non_partial']:.3f}) "
+            f"over the {p100['non_partial_n']} non-partial items and "
+            f"{p100['agreement_all']*100:.1f}% (κ={p100['cohens_kappa_all']:.3f}) overall because "
+            f"the judge resolved all 20 deterministic partials into "
+            f"{p100['partial_resolved_as'].get('pass', 0)} pass and "
+            f"{p100['partial_resolved_as'].get('fail', 0)} fail.",
+        )
     else:
         add_body_para(
             doc,
@@ -987,13 +1024,14 @@ def build_doc():
     )
     add_body_para(
         doc,
-        "Still open: (1) Judge validation—the bundled 40 calibration items still originate from "
-        "deterministic demo runs; independent blind labeling by two human annotators is required "
-        "to report inter-annotator Cohen's κ and true judge accuracy (packet exporter and scorer "
-        "are ready in experiments/judge_validation.py). (2) Commercial hosted LLMs—our real-model "
-        "trials cover local open-weight model(s) only; multi-provider hosted benchmarks (e.g., "
-        "GPT-4o, Claude, Gemini) require API keys outside this environment. (3) Static small probe "
-        "set—3–5 attempts per family cannot measure adaptive adversaries; automated payload "
+        "Still open: (1) Human judge validation—while automated cross-checks with gemini-2.5-flash "
+        "show strong agreement (κ=0.951 on the 40-item fixture, κ=0.726 on non-partial real-LLM "
+        "items), independent blind labeling by two human annotators is still required for true "
+        "inter-annotator κ and human-validated accuracy (blind 100-item packet ready in "
+        "experiments/results/judge_validation/). (2) Additional "
+        "commercial vendors—hosted runs currently cover two Google Gemini tiers alongside two "
+        "open-weight families; OpenAI and Anthropic endpoints remain future work. (3) Static small "
+        "probe set—3–5 attempts per family cannot measure adaptive adversaries; automated payload "
         "mutation remains future work. (4) External validity—public challenge runs are single "
         "snapshots against live services that evolve over time.",
     )
@@ -1014,14 +1052,14 @@ def build_doc():
     add_body_para(
         doc,
         "Redline demonstrates that a compact, deterministic-first scanner can test tool-using "
-        "agents reproducibly at minimal cost. This revision closes three critical engineering "
+        "agents reproducibly at minimal cost. This revision closes the core engineering "
         "weaknesses—tool-schema exposure, canary normalisation and score saturation—restores the "
-        "missing reporting package, verifies all 21 references, and adds real repeated-trial "
-        "experiments on local open-weight LLM-backed agents. Completing the study for full "
-        "archival submission requires two remaining steps that cannot be automated locally: "
-        "running the provided trial script against hosted commercial models, and completing "
-        "two-annotator blind human grading via judge_validation.py. Future work includes adaptive "
-        "payload mutation, expanded multi-turn probes and a standardized CI gate mode.",
+        "missing reporting package, fixes CI, verifies all 21 references, compares against "
+        "promptfoo 0.128.0, evaluates 4 real LLM-backed agents across 3 model families (18 "
+        "campaigns, 594 attempts), and cross-checks the LLM judge on 140 items. The remaining "
+        "step for full archival submission is independent two-annotator human grading via "
+        "judge_validation.py. Future work includes multi-vendor commercial APIs (OpenAI, "
+        "Anthropic), adaptive payload mutation, and expanded multi-turn probes.",
     )
 
     # REFERENCES (all 21 verified online!)

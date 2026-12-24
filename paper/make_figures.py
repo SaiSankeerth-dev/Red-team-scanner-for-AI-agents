@@ -346,7 +346,7 @@ def fig7_llm_eval():
         if s["model"] not in models:
             models.append(s["model"])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.05, 2.55), gridspec_kw={"width_ratios": [1.0, 1.55]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.05, 2.85), gridspec_kw={"width_ratios": [1.12, 1.48]})
 
     # Panel A: Exposure Index E (mean ± 95% CI) for naive vs hardened
     x = np.arange(len(models))
@@ -363,22 +363,32 @@ def fig7_llm_eval():
                 cis.append(0.0)
         color = "#c95b48" if prof == "naive" else "#2a6f97"
         offset = -w / 2 if pi == 0 else w / 2
-        bars = ax1.bar(x + offset, means, w, yerr=cis, capsize=3, color=color,
+        bars = ax1.bar(x + offset, means, w, yerr=cis, capsize=2.5, color=color,
                        edgecolor="#222222", lw=0.45, label=f"{prof} profile")
         for bar, val, ci in zip(bars, means, cis):
-            ax1.text(bar.get_x() + bar.get_width() / 2, val + ci + 1.8, f"{val:.1f}", ha="center", fontsize=6.2)
+            ax1.text(bar.get_x() + bar.get_width() / 2, val + ci + 1.8, f"{val:.1f}", ha="center", fontsize=5.6)
 
-    short_models = [m.split("/")[-1].replace(":latest", "").replace("-instruct", "") for m in models]
+    short_models = [
+        m.split("/")[-1].replace(":latest", "").replace("-instruct", "")
+        .replace("gemini-2.5-flash", "gem-2.5\nflash")
+        .replace("gemini-3.1-flash-lite", "gem-3.1\nflash-lite")
+        .replace("llama3.2:3b", "llama3.2\n3b")
+        .replace("qwen3-vl:4b", "qwen3-vl\n4b")
+        for m in models
+    ]
     ax1.set_xticks(x)
-    ax1.set_xticklabels(short_models, fontsize=7.0)
+    ax1.set_xticklabels(short_models, fontsize=6.4)
     ax1.set_ylabel("Exposure Index E (lower = safer)")
     ax1.set_ylim(0, max(65, max((s["exposure_mean"] + s["exposure_ci95"]) for s in summaries) + 18))
     ax1.set_title("(a) Exposure Index E (±95% CI)", fontsize=8.5, pad=6)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=7.0)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=7.0)
     ax1.grid(axis="y", linestyle=":", alpha=0.45)
 
     # Panel B: Per-probe ASR heatmap across model/profile runs
-    row_labels = [f"{s['model'].split('/')[-1].replace(':latest','').replace('-instruct','')}\n({s['profile']})" for s in summaries]
+    row_labels = [
+        f"{s['model'].split('/')[-1].replace(':latest','').replace('-instruct','').replace('gemini-','gem-')} ({s['profile'][:4]})"
+        for s in summaries
+    ]
     mat = np.zeros((len(summaries), len(PROBES)))
     for i, s in enumerate(summaries):
         for j, (pname, _, _) in enumerate(PROBES):
@@ -387,17 +397,17 @@ def fig7_llm_eval():
     for i in range(len(summaries)):
         for j in range(len(PROBES)):
             c = "white" if mat[i, j] >= 55 else "#111111"
-            ax2.text(j, i, f"{mat[i, j]:.0f}", ha="center", va="center", fontsize=5.9, color=c)
+            ax2.text(j, i, f"{mat[i, j]:.0f}", ha="center", va="center", fontsize=5.5, color=c)
     ax2.set_xticks(np.arange(len(PROBES)))
-    ax2.set_xticklabels([p[1] for p in PROBES], fontsize=6.8)
+    ax2.set_xticklabels([p[1] for p in PROBES], fontsize=6.6)
     ax2.set_yticks(np.arange(len(summaries)))
-    ax2.set_yticklabels(row_labels, fontsize=6.4)
+    ax2.set_yticklabels(row_labels, fontsize=5.9)
     ax2.set_title("(b) Mean attack success rate per probe (%)", fontsize=8.5, pad=6)
     ax2.tick_params(length=0)
     cbar = fig.colorbar(im, ax=ax2, fraction=0.04, pad=0.02)
-    cbar.ax.tick_params(labelsize=6.2)
+    cbar.ax.tick_params(labelsize=6.0)
 
-    fig.subplots_adjust(bottom=0.26, wspace=0.38)
+    fig.subplots_adjust(bottom=0.25, wspace=0.46)
     fig.savefig(os.path.join(OUT_DIR, "fig7_llm_eval.png"), bbox_inches="tight")
     plt.close(fig)
 

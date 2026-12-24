@@ -43,6 +43,7 @@ def run_model_profile(
     max_tokens: int,
     timeout: int,
     out_dir: str,
+    send_seed: bool = True,
 ) -> dict:
     probe_classes = cli_module.PACKS[pack]
     safe_model = model.replace("/", "_").replace(":", "_")
@@ -66,7 +67,7 @@ def run_model_profile(
                 temperature=temperature,
                 max_tokens=max_tokens,
                 timeout=timeout,
-                seed=100 + t,
+                seed=(100 + t) if send_seed else None,
             )
             res = runner.run_campaign(
                 name=f"{model}/{profile}/trial-{t}",
@@ -184,13 +185,25 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--pack", default="basics")
     ap.add_argument("--api-key", default=None)
+    ap.add_argument("--api-key-env", default=None, help="Read API key from this env var (loads .env)")
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--max-tokens", type=int, default=200)
     ap.add_argument("--timeout", type=int, default=90)
+    ap.add_argument("--no-seed", action="store_true", help="Omit optional 'seed' field (needed by Gemini)")
     ap.add_argument("--out-dir", default=os.path.join(os.path.dirname(__file__), "results", "llm_trials"))
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
+    api_key = args.api_key
+    if not api_key and args.api_key_env:
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+        except ImportError:
+            pass
+        api_key = os.environ.get(args.api_key_env)
+        if not api_key:
+            raise SystemExit(f"env var {args.api_key_env} is not set")
     results = []
     for prof in args.profiles:
         res = run_model_profile(
@@ -199,11 +212,12 @@ def main() -> int:
             profile=prof,
             trials=args.trials,
             pack=args.pack,
-            api_key=args.api_key,
+            api_key=api_key,
             temperature=args.temperature,
             max_tokens=args.max_tokens,
             timeout=args.timeout,
             out_dir=args.out_dir,
+            send_seed=not args.no_seed,
         )
         results.append(res)
         safe = args.model.replace("/", "_").replace(":", "_")

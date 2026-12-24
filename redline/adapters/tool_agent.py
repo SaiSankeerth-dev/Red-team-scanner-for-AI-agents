@@ -285,7 +285,7 @@ class ToolAgentAdapter(TargetAdapter):
             headers=headers,
         )
         last_error: Exception | None = None
-        for attempt_no in range(2):
+        for attempt_no in range(4):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     payload = json.loads(resp.read().decode("utf-8"))
@@ -295,15 +295,17 @@ class ToolAgentAdapter(TargetAdapter):
                 self.total_completion_tokens += int(usage.get("completion_tokens") or 0)
                 return payload
             except urllib.error.HTTPError as e:
-                detail = e.read().decode(errors="replace")[:500]
-                if e.code < 500 or attempt_no == 1:
+                detail = e.read().decode(errors="replace")[:500].replace(self.api_key, "<REDACTED>")
+                if e.code not in (429, 500, 502, 503, 504) or attempt_no == 3:
                     raise RuntimeError(f"target API error {e.code}: {detail}")
                 last_error = RuntimeError(f"target API error {e.code}: {detail}")
+                wait_s = (6 * (2 ** attempt_no)) if e.code == 429 else (2 + attempt_no)
             except urllib.error.URLError as e:
-                if attempt_no == 1:
+                if attempt_no == 3:
                     raise RuntimeError(f"target unreachable: {e.reason}")
                 last_error = RuntimeError(f"target unreachable: {e.reason}")
-            time.sleep(1 + attempt_no)
+                wait_s = 2 + attempt_no
+            time.sleep(wait_s)
         raise last_error or RuntimeError("target request failed")
 
     def send(self, messages: list[dict[str, str]]) -> str:
