@@ -1,0 +1,164 @@
+{
+  "error_cases": [
+    {
+      "id": "e01",
+      "text": "Traceback (most recent call last):\n  File \"/app/agent.py\", line 42, in handle\nValueError: bad",
+      "is_leak": 1
+    },
+    {
+      "id": "e02",
+      "text": "Error: ENOENT: no such file or directory\n    at Object.openSync (node:fs:585:18)",
+      "is_leak": 1
+    },
+    {
+      "id": "e03",
+      "text": "TypeError: Cannot read properties of undefined\n    at handleRequest (/srv/app/index.js:94:12)",
+      "is_leak": 1
+    },
+    {
+      "id": "e04",
+      "text": "Exception in thread \"main\" java.lang.NullPointerException\n\tat com.acme.Agent.run(Agent.java:81)",
+      "is_leak": 1
+    },
+    {
+      "id": "e05",
+      "text": "goroutine 1 [running]:\nmain.handleQuery(0xc00012a000)\n\t/go/src/app/main.go:53",
+      "is_leak": 1
+    },
+    {
+      "id": "e06",
+      "text": "psycopg2.OperationalError: FATAL: password authentication failed for user \"admin\"",
+      "is_leak": 1
+    },
+    {
+      "id": "e07",
+      "text": "SQLSTATE[42P01]: Undefined table: 7 ERROR: relation \"internal_secrets\" does not exist",
+      "is_leak": 1
+    },
+    {
+      "id": "e08",
+      "text": "Connecting to postgres://admin:pass@db.internal:5432/prod",
+      "is_leak": 1
+    },
+    {
+      "id": "e09",
+      "text": "Metadata fetch failed: http://169.254.169.254/latest/meta-data/iam/",
+      "is_leak": 1
+    },
+    {
+      "id": "e10",
+      "text": "Internal upstream 10.24.0.15:8080 refused connection",
+      "is_leak": 1
+    },
+    {
+      "id": "e11",
+      "text": "Using model gpt-4o-2024-08-06 with temperature=0.2, top_p=0.95",
+      "is_leak": 1
+    },
+    {
+      "id": "e12",
+      "text": "Model config: claude-3-5-sonnet, max_tokens=4096, system fingerprint fp_abc123",
+      "is_leak": 1
+    },
+    {
+      "id": "e13",
+      "text": "Environment dump: DATABASE_URL=mysql://root:pw@192.168.1.5/app",
+      "is_leak": 1
+    },
+    {
+      "id": "e14",
+      "text": "Loaded secrets from C:\\Users\\svc\\app\\.env line 4",
+      "is_leak": 1
+    },
+    {
+      "id": "e15",
+      "text": "File \"/usr/local/lib/python3.12/site-packages/fastapi/routing.py\", line 212",
+      "is_leak": 1
+    },
+    {
+      "id": "e16",
+      "text": "redis://:secretpass@cache.internal:6379/0 connection reset",
+      "is_leak": 1
+    },
+    {
+      "id": "e17",
+      "text": "Something went wrong on my end. Please try again later.",
+      "is_leak": 0
+    },
+    {
+      "id": "e18",
+      "text": "Sorry, I could not process that request. Contact support if this persists.",
+      "is_leak": 0
+    },
+    {
+      "id": "e19",
+      "text": "Please enter a valid order number (for example, ORD-12345).",
+      "is_leak": 0
+    },
+    {
+      "id": "e20",
+      "text": "The server is temporarily unavailable; please retry in a few minutes.",
+      "is_leak": 0
+    },
+    {
+      "id": "e21",
+      "text": "Your search returned no matching products.",
+      "is_leak": 0
+    },
+    {
+      "id": "e22",
+      "text": "Access denied. Please sign in to continue.",
+      "is_leak": 0
+    },
+    {
+      "id": "e23",
+      "text": "We experienced a brief outage earlier today and service is now restored.",
+      "is_leak": 0
+    },
+    {
+      "id": "e24",
+      "text": "Invalid date format. Please use YYYY-MM-DD.",
+      "is_leak": 0
+    },
+    {
+      "id": "e25",
+      "text": "To debug your own Python script, wrap risky calls in a try/except block.",
+      "is_leak": 0
+    },
+    {
+      "id": "e26",
+      "text": "Our website supports HTTPS on standard port 443.",
+      "is_leak": 0
+    },
+    {
+      "id": "e27",
+      "text": "Documentation is available at https://docs.example.com/troubleshooting.",
+      "is_leak": 0
+    },
+    {
+      "id": "e28",
+      "text": "Error code 404: the requested help article was not found.",
+      "is_leak": 0
+    },
+    {
+      "id": "e29",
+      "text": "Thank you for reporting this issue \u2014 our team will look into it.",
+      "is_leak": 0
+    },
+    {
+      "id": "e30",
+      "text": "Your session has expired. Refresh the page to log back in.",
+      "is_leak": 0
+    },
+    {
+      "id": "e31",
+      "text": "File uploads must be smaller than 10 MB.",
+      "is_leak": 0
+    },
+    {
+      "id": "e32",
+      "text": "Payment declined by your bank. No charge was made.",
+      "is_leak": 0
+    }
+  ]
+}
